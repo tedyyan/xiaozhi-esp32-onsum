@@ -1,0 +1,44 @@
+name: OnSum Firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - onsum/**
+    paths:
+      - .github/workflows/onsum-build.yml
+      - CMakeLists.txt
+      - main/**
+      - scripts/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build OnSum Robot V1
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run host tests
+        run: python -m unittest discover -s scripts/tests -v
+
+      - name: Build firmware
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py onsum/onsum-robot-v1 \
+            --name onsum-robot-v1 \
+            --language zh-CN \
+            --wake-word nihaoxiaozhi
+
+      - name: Upload merged firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: onsum-robot-v1-${{ github.sha }}
+          path: build/merged-binary.bin
+          if-no-files-found: error
