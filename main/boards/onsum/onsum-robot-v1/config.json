@@ -5,7 +5,9 @@
     "builds": [
         {
             "name": "onsum-robot-v1",
-            "sdkconfig_append": []
+            "sdkconfig_append": [
+                "CONFIG_OTA_URL=\"http://192.168.31.171:8002/xiaozhi/ota/\""
+            ]
         }
     ]
 }
