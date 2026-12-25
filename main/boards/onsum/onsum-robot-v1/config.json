@@ -1,0 +1,11 @@
+{
+    "manufacturer": "onsum",
+    "type": "onsum-robot-v1",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "onsum-robot-v1",
+            "sdkconfig_append": []
+        }
+    ]
+}
