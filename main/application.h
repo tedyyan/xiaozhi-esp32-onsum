@@ -116,6 +116,7 @@ public:
     bool UpgradeFirmware(const std::string& url, const std::string& version = "");
     bool CanEnterSleepMode();
     void SendMcpMessage(const std::string& payload);
+    void SpeakText(const std::string& text);
     void RegisterMcpBroadcastCallback(std::function<void(const std::string&)> callback);
     void SetAecMode(AecMode mode);
     AecMode GetAecMode() const { return aec_mode_; }
@@ -154,6 +155,8 @@ private:
     std::unique_ptr<Ota> ota_;
 
     std::function<void(const std::string&)> mcp_broadcast_callback_;
+    std::string pending_speak_text_;
+    uint8_t pending_speak_audio_packets_ = 0;
 
     bool has_server_time_ = false;
     bool startup_completed_ = false;

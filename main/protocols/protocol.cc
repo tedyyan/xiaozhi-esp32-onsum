@@ -116,6 +116,23 @@ void Protocol::SendMcpMessage(const std::string& payload) {
     SendText(message);
 }
 
+bool Protocol::SendSpeakText(const std::string& text) {
+    cJSON* root = cJSON_CreateObject();
+    if (root == nullptr) {
+        return false;
+    }
+    cJSON_AddStringToObject(root, "session_id", session_id_.c_str());
+    cJSON_AddStringToObject(root, "type", "speak");
+    cJSON_AddStringToObject(root, "text", text.c_str());
+    char* json = cJSON_PrintUnformatted(root);
+    bool sent = json != nullptr && SendText(json);
+    if (json != nullptr) {
+        cJSON_free(json);
+    }
+    cJSON_Delete(root);
+    return sent;
+}
+
 bool Protocol::IsTimeout() const {
     const int kTimeoutSeconds = 120;
     auto now = std::chrono::steady_clock::now();

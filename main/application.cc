@@ -297,6 +297,15 @@ void Application::Run() {
                         ;
                     break;
                 }
+                if (protocol_ && !pending_speak_text_.empty() &&
+                    ++pending_speak_audio_packets_ >= 3) {
+                    auto text = std::move(pending_speak_text_);
+                    pending_speak_text_.clear();
+                    pending_speak_audio_packets_ = 0;
+                    if (!protocol_->SendSpeakText(text)) {
+                        ESP_LOGE(TAG, "Failed to send proactive speech text");
+                    }
+                }
             }
         }
 
@@ -1647,6 +1656,34 @@ void Application::SendMcpMessage(const std::string& payload) {
         if (mcp_broadcast_callback_) {
             mcp_broadcast_callback_(payload);
         }
+    });
+}
+
+void Application::SpeakText(const std::string& text) {
+    Schedule([this, text]() {
+        if (!protocol_ || text.empty()) {
+            return;
+        }
+
+        pending_speak_text_ = text;
+        pending_speak_audio_packets_ = 0;
+
+        auto state = GetDeviceState();
+        if (state == kDeviceStateNotifying) {
+            StopNotification();
+        } else if (state == kDeviceStateSpeaking) {
+            AbortSpeaking(kAbortReasonNone);
+        }
+
+        if (!protocol_->IsAudioChannelOpened()) {
+            if (GetDeviceState() != kDeviceStateConnecting) {
+                SetDeviceState(kDeviceStateConnecting);
+                Schedule([this]() { ContinueOpenAudioChannel(kListeningModeManualStop); });
+            }
+            return;
+        }
+
+        SetListeningMode(kListeningModeManualStop);
     });
 }
 

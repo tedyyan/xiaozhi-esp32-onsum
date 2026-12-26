@@ -384,6 +384,30 @@ private:
 
     void InitializeTools() {
         McpServer::GetInstance().AddTool(
+            "self.screen.show_marquee", "Show a horizontally scrolling message on the screen.",
+            PropertyList({Property("text", kPropertyTypeString)}),
+            [this](const PropertyList& properties) -> ReturnValue {
+                auto text = properties["text"].value<std::string>();
+                if (text.empty() || text.size() > 900 || display_ == nullptr) {
+                    return false;
+                }
+                display_->SetChatMessage("assistant", text.c_str());
+                return true;
+            });
+
+        McpServer::GetInstance().AddTool(
+            "self.speaker.speak", "Speak the provided text through the robot speaker.",
+            PropertyList({Property("text", kPropertyTypeString)}),
+            [](const PropertyList& properties) -> ReturnValue {
+                auto text = properties["text"].value<std::string>();
+                if (text.empty() || text.size() > 1500) {
+                    return false;
+                }
+                Application::GetInstance().SpeakText(text);
+                return true;
+            });
+
+        McpServer::GetInstance().AddTool(
             "self.robot.get_profile", "Get the immutable OnSum robot hardware profile.", PropertyList(),
             [](const PropertyList&) -> ReturnValue {
                 cJSON* profile = cJSON_CreateObject();
